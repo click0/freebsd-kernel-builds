@@ -112,6 +112,14 @@ SHA-256 для кожного файлу. Якщо завантаження об
 в репозиторій релізів, де має бути хоча б один коміт (досить README).
 Усі параметри: `scripts/publish.sh -h`.
 
+### Копія збірки з CI FreeBSD
+
+[Workflow release](.github/workflows/release.yaml) копіює готові архіви з
+[CI FreeBSD](https://artifact.ci.freebsd.org/snapshot/) і нічого не збирає:
+Actions > release > Run workflow. На CI є лише `current`, `stable/15` і `stable/14`,
+зібрані з `GENERIC`. Типово реліз створюється в цьому репозиторії як чернетка; для іншого
+додайте секрет `RELEASE_TOKEN` - токен з правом запису туди.
+
 ## Ліцензія
 
 Репозиторій має ліцензію [BSD 3-Clause](LICENSE). Стокові файли взято з FreeBSD,

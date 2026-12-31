@@ -112,6 +112,14 @@ unless it is amd64. The script needs `git` and [`gh`](https://cli.github.com/) w
 access to the release repository, which must have at least one commit (a README is enough).
 All options: `scripts/publish.sh -h`.
 
+### Copying a FreeBSD CI build
+
+The [release workflow](.github/workflows/release.yaml) copies ready archives from
+[FreeBSD CI](https://artifact.ci.freebsd.org/snapshot/) without building anything:
+Actions > release > Run workflow. CI has only `current`, `stable/15` and `stable/14`,
+built with `GENERIC`. By default the release goes to this repository as a draft; to use
+another one, add a token with write access to it as the `RELEASE_TOKEN` secret.
+
 ## License
 
 The repository is under the [BSD 3-Clause License](LICENSE). Stock files come from FreeBSD

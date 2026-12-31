@@ -1,0 +1,90 @@
+# Copies ready archives from FreeBSD CI (https://artifact.ci.freebsd.org) into a
+# GitHub release with scripts/publish.sh. Nothing is built here.
+# Start it by hand: Actions > release > Run workflow.
+name: release
+run-name: ${{ inputs.mode }} ${{ inputs.branch }} ${{ inputs.arch }} ${{ inputs.commit }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: FreeBSD branch (CI has only these)
+        type: choice
+        options: [stable/15, stable/14, current]
+      arch:
+        description: Architecture (i386 only for stable/14)
+        type: choice
+        options: [amd64, arm64, arm, i386]
+      commit:
+        description: Full FreeBSD src commit, or latest
+        default: latest
+        required: true
+      mode:
+        description: check = no release, draft = only you see it, publish = public
+        type: choice
+        options: [draft, check, publish]
+      revision:
+        description: Raise it to publish the same commit again
+        default: '1'
+        required: true
+      repo:
+        description: Release repository, empty = this one (another one needs the RELEASE_TOKEN secret)
+        required: false
+
+permissions:
+  contents: write
+
+concurrency: release
+
+defaults:
+  run:
+    shell: bash  # with pipefail, so a failed publish.sh fails the job
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BRANCH: ${{ inputs.branch }}
+      ARCH: ${{ inputs.arch }}
+      COMMIT: ${{ inputs.commit }}
+      MODE: ${{ inputs.mode }}
+      REVISION: ${{ inputs.revision }}
+      REPO: ${{ inputs.repo || github.repository }}
+      DIR: ${{ github.workspace }}/../archives
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Download the archives from FreeBSD CI
+        run: |
+          case $BRANCH in current) ci=main ;; *) ci=$(echo "$BRANCH" | tr / -) ;; esac
+          case $ARCH in arm64) target=arm64/aarch64 ;; arm) target=arm/armv7 ;; *) target=$ARCH/$ARCH ;; esac
+          case $COMMIT in latest) ;; *[!0-9a-f]*) echo "::error::bad commit: $COMMIT"; exit 1 ;; esac
+          base=https://artifact.ci.freebsd.org/snapshot/$ci
+          get() { curl -fsSL --retry 5 "$@"; }
+
+          # "latest" moves, so find its commit first and download by commit
+          commit=$(get "$base/$COMMIT/$target/revision.txt") || {
+            echo "::error::FreeBSD CI has no build $COMMIT of $BRANCH for $ARCH"; exit 1; }
+          url=$base/$commit/$target
+          echo "Source: $url/" | tee -a "$GITHUB_STEP_SUMMARY"
+
+          mkdir -p "$DIR"
+          cd "$DIR"
+          get "$url/" | grep -o 'href="[A-Za-z0-9._-]*\.txz"' | cut -d '"' -f 2 > ../list
+          for f in MANIFEST revision.txt $(cat ../list); do
+            echo "$f"
+            get -o "$f" "$url/$f"
+          done
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+        run: |
+          case $MODE in check) flag=-n ;; draft) flag=-d ;; publish) flag= ;; *) exit 1 ;; esac
+          # FreeBSD CI builds the archives with the stock GENERIC config
+          scripts/publish.sh $flag -r "$REVISION" -R "$REPO" "$BRANCH" "$ARCH" GENERIC "$DIR" |
+            tee ../publish.log
+          { echo '```'; cat ../publish.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
