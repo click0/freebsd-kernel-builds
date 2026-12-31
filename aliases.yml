@@ -1,0 +1,18 @@
+# DRAFT: nothing reads this file yet, the format may change.
+#
+# Short names for kernel configs and archives kept somewhere else.
+# Everything is pinned: full commits and checksums, never "latest".
+
+# Third-party kernel configs. Example:
+#   example-router:
+#     repo: https://github.com/<owner>/<repo>
+#     commit: <full commit>
+#     path: sys/amd64/conf/ROUTER
+#     sha256: <sha256 of the config file>
+configs: {}
+
+# Folders with ready archives (base.txz, kernel.txz, MANIFEST). Example:
+#   15.2-RELEASE:
+#     url: https://download.freebsd.org/releases/amd64/15.2-RELEASE/
+#     manifest_sha256: <sha256 of MANIFEST>
+archives: {}

@@ -1,0 +1,90 @@
+# FreeBSD kernel configs
+
+[Українською](README.UK.md)
+
+Stock FreeBSD kernel configs for several branches, side by side with custom ones,
+so that you can compare them and look up options without a FreeBSD src checkout.
+
+This is a skeleton: there are no builds or ready archives here yet.
+
+## Layout
+
+Folders are named after the [FreeBSD src](https://cgit.freebsd.org/src/) branches.
+The one exception is `current/`, which is the src branch `main` (FreeBSD-CURRENT).
+
+| Folder | src branch | Architectures |
+|---|---|---|
+| `current/` | `main` | amd64, arm64, arm |
+| `stable/15/` | `stable/15` | amd64, arm64, arm |
+| `stable/14/` | `stable/14` | amd64, arm64, arm, i386 |
+| `stable/13/` | `stable/13` | amd64, arm64, arm, i386 |
+| `releng/15.2/`, `releng/15.1/` | same name | amd64, arm64, arm |
+| `releng/14.5/`, `releng/14.4/` | same name | amd64, arm64, arm, i386 |
+
+i386 stops at 14: FreeBSD 15 no longer supports it as a platform.
+
+Inside each branch:
+
+```
+releng/15.2/
+├── SOURCE.yml        src commit, version and the list of stock files
+├── global/
+│   ├── NOTES         options for all architectures (sys/conf/NOTES)
+│   ├── NOTES.x86     options shared by amd64 and i386 (sys/x86/conf/NOTES)
+│   └── std.*         parts that stock configs include (sys/conf/std.*)
+├── amd64/            everything from sys/amd64/conf: NOTES, GENERIC, MINIMAL, ...
+├── arm64/
+└── arm/
+```
+
+In the root:
+
+- `builds.yml` - what to build: branch, architecture, config and src commit (draft format).
+- `aliases.yml` - short names for third-party configs and archives (draft format).
+- `scripts/update-stock.sh` - refreshes the stock files from FreeBSD src.
+
+## Custom configs
+
+A custom config goes next to the stock ones and is named `<owner>-<CONFIG>`,
+for example `releng/15.2/amd64/click0-ROUTER`. The prefix keeps it from clashing
+with stock files and with configs of other people. Use the same name in `ident`:
+
+```
+include GENERIC
+ident   click0-ROUTER
+
+options IPFIREWALL
+```
+
+Do not edit stock files, the next refresh overwrites them.
+
+Compare a config with the stock one, or find what an option does:
+
+```sh
+diff -u releng/15.2/amd64/GENERIC releng/15.2/amd64/click0-ROUTER
+grep -rn -B 10 IPFIREWALL releng/15.2/global releng/15.2/amd64/NOTES
+diff -u releng/15.1/amd64/GENERIC releng/15.2/amd64/GENERIC
+```
+
+To build it, copy the file to the same place in a src checkout of that branch:
+
+```sh
+cp releng/15.2/amd64/click0-ROUTER /usr/src/sys/amd64/conf/
+make -C /usr/src buildkernel KERNCONF=click0-ROUTER
+```
+
+## Refreshing stock files
+
+```sh
+scripts/update-stock.sh                        # all branches
+scripts/update-stock.sh current stable/15      # only these
+scripts/update-stock.sh releng/15.2@<commit>   # an exact src commit (full hash)
+```
+
+The script needs `git`. It replaces only the files listed in `SOURCE.yml` and leaves
+custom configs alone. By default it reads the FreeBSD mirror on GitLab; set `SRC_URL` to use another one.
+
+## License
+
+The repository is under the [BSD 3-Clause License](LICENSE). Stock files come from FreeBSD
+and keep their own copyright and license notices.
