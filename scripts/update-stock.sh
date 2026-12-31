@@ -9,11 +9,11 @@
 # user configs (<owner>-<CONFIG>) stay untouched. Needs git and network access.
 #
 # SRC_URL picks another src repository, for example
-#   https://git.FreeBSD.org/src.git or https://github.com/freebsd/freebsd-src.git
+#   https://git.FreeBSD.org/src.git or https://gitlab.com/FreeBSD/freebsd-src.git
 
 set -eu
 
-SRC_URL=${SRC_URL:-https://gitlab.com/FreeBSD/freebsd-src.git}
+SRC_URL=${SRC_URL:-https://github.com/freebsd/freebsd-src.git}
 
 # folder | src branch | architectures
 # i386 is taken only for 13 and 14: FreeBSD 15 dropped it as a platform.

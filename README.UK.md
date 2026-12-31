@@ -82,7 +82,7 @@ scripts/update-stock.sh releng/15.2@<commit>   # точний коміт src (п
 ```
 
 Скрипту потрібен `git`. Він замінює лише файли зі списку в `SOURCE.yml`, а власні
-конфіги не чіпає. Типово він читає дзеркало FreeBSD на GitLab; інше можна задати через `SRC_URL`.
+конфіги не чіпає. Типово він читає [дзеркало FreeBSD на GitHub](https://github.com/freebsd/freebsd-src); інше можна задати через `SRC_URL`.
 
 ## Ліцензія
 

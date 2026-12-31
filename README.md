@@ -82,7 +82,7 @@ scripts/update-stock.sh releng/15.2@<commit>   # an exact src commit (full hash)
 ```
 
 The script needs `git`. It replaces only the files listed in `SOURCE.yml` and leaves
-custom configs alone. By default it reads the FreeBSD mirror on GitLab; set `SRC_URL` to use another one.
+custom configs alone. By default it reads the [FreeBSD mirror on GitHub](https://github.com/freebsd/freebsd-src); set `SRC_URL` to use another one.
 
 ## License
 
