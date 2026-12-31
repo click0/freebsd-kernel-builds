@@ -42,6 +42,7 @@ In the root:
 - `builds.yml` - what to build: branch, architecture, config and src commit (draft format).
 - `aliases.yml` - short names for third-party configs and archives (draft format).
 - `scripts/update-stock.sh` - refreshes the stock files from FreeBSD src.
+- `scripts/publish.sh` - publishes ready archives as a GitHub release.
 
 ## Custom configs
 
@@ -83,6 +84,32 @@ scripts/update-stock.sh releng/15.2@<commit>   # an exact src commit (full hash)
 
 The script needs `git`. It replaces only the files listed in `SOURCE.yml` and leaves
 custom configs alone. By default it reads the [FreeBSD mirror on GitHub](https://github.com/freebsd/freebsd-src); set `SRC_URL` to use another one.
+
+## Publishing archives
+
+Archives are built elsewhere and published as GitHub releases, in a separate
+repository for each branch, so this one has no releases:
+
+| Branch | Repository |
+|---|---|
+| `current` | `freebsd-builds-current` |
+| `stable/15`, ... | `freebsd-builds-15-stable`, ... |
+| `releng/15.2`, ... | `freebsd-builds-15.2`, ... |
+
+```sh
+scripts/publish.sh -n releng/15.2 amd64 click0-ROUTER /path/to/archives   # check only
+scripts/publish.sh releng/15.2 amd64 click0-ROUTER /path/to/archives
+```
+
+The folder needs the `*.txz` files and their `MANIFEST`. The src commit comes from
+`revision.txt` or `-c <commit>`. The script checks the archives, adds the kernel config
+and `BUILD-INFO`, uploads everything to a draft release and makes it public only when
+GitHub reports the same SHA-256 for every file. If the upload breaks, run it again.
+
+The release is named `<config>-<src commit>-r<N>`, with the architecture in front
+unless it is amd64. The script needs `git` and [`gh`](https://cli.github.com/) with write
+access to the release repository, which must have at least one commit (a README is enough).
+All options: `scripts/publish.sh -h`.
 
 ## License
 
