@@ -1,0 +1,15 @@
+# DRAFT: nothing reads this file yet, the format may change.
+#
+# One entry = one build: one kernel config on one exact FreeBSD src commit.
+#   branch      folder in this repository: current, stable/N or releng/N.M
+#   arch        amd64, arm64, arm or i386 (folder inside the branch)
+#   config      file name in <branch>/<arch>/: GENERIC or <owner>-<CONFIG>
+#   src_commit  full FreeBSD src commit
+#   revision    1, 2, ... for repeated builds of the same config and commit
+
+builds:
+  - branch: releng/15.2
+    arch: amd64
+    config: GENERIC
+    src_commit: 188a89823921121b43c933fdee8060a1775d8dab
+    revision: 1
