@@ -1,13 +1,15 @@
 #!/bin/sh
 # Publish ready FreeBSD archives (base.txz, kernel.txz, ...) as a GitHub release.
 #
-#   scripts/publish.sh [-n] [-c commit] [-r N] [-R owner/repo] branch arch config dir
+#   scripts/publish.sh [-dn] [-c commit] [-r N] [-R owner/repo] branch arch config dir
 #   scripts/publish.sh releng/15.2 amd64 click0-ROUTER /path/to/archives
 #
 #   branch, arch, config   a config from this repository: <branch>/<arch>/<config>
 #   dir                    folder with the *.txz files and their MANIFEST;
 #                          make.conf and src.conf are published too if present
 #   -n   dry run: check everything and show the result, do not touch GitHub
+#   -d   upload and compare, but leave the release a draft; the same command
+#        without -d publishes it
 #   -c   full FreeBSD src commit of the build (default: <dir>/revision.txt)
 #   -r   revision, for a repeated build of the same config and commit (default: 1)
 #   -R   repository for the release (default: click0/freebsd-builds-name>, see
@@ -65,9 +67,10 @@ remote_files() {
 	LC_ALL=C sort "$tmp/remote.raw" > "$tmp/remote"
 }
 
-dry='' commit='' rev=1 repo=''
-while getopts nc:r:R:h opt; do
+dry='' keep='' commit='' rev=1 repo=''
+while getopts dnc:r:R:h opt; do
 	case $opt in
+	d) keep=1 ;;
 	n) dry=1 ;;
 	c) commit=$OPTARG ;;
 	r) rev=$OPTARG ;;
@@ -233,6 +236,10 @@ remote_files
 if ! cmp -s "$tmp/files" "$tmp/remote"; then
 	diff "$tmp/files" "$tmp/remote" >&2 || :
 	die "files on GitHub differ (< local, > GitHub), the release stays a draft"
+fi
+if [ -n "$keep" ]; then
+	echo "All files match. $tag is left as a draft, see $url"
+	exit 0
 fi
 gh api -X PATCH "repos/$repo/releases/$id" -F draft=false --silent ||
 	die "cannot publish the draft, run the command again"

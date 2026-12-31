@@ -105,6 +105,7 @@ The folder needs the `*.txz` files and their `MANIFEST`. The src commit comes fr
 `revision.txt` or `-c <commit>`. The script checks the archives, adds the kernel config
 and `BUILD-INFO`, uploads everything to a draft release and makes it public only when
 GitHub reports the same SHA-256 for every file. If the upload breaks, run it again.
+With `-d` the release stays a draft, and `-R <owner>/<repo>` picks another repository.
 
 The release is named `<config>-<src commit>-r<N>`, with the architecture in front
 unless it is amd64. The script needs `git` and [`gh`](https://cli.github.com/) with write
