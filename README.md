@@ -109,7 +109,8 @@ GitHub reports the same SHA-256 for every file. If the upload breaks, run it aga
 With `-d` the release stays a draft, and `-R <owner>/<repo>` picks another repository.
 
 The release is named `<config>-<src commit>-r<N>`, with the architecture in front
-unless it is amd64. The script needs `git` and [`gh`](https://cli.github.com/) with write
+unless it is amd64; the title and the description also give the date of the src commit.
+For a published release the same command only rewrites them. The script needs `git` and [`gh`](https://cli.github.com/) with write
 access to the release repository, which must have at least one commit (a README is enough).
 All options: `scripts/publish.sh -h`.
 
