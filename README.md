@@ -43,6 +43,7 @@ In the root:
 - `aliases.yml` - short names for third-party configs and archives (draft format).
 - `scripts/update-stock.sh` - refreshes the stock files from FreeBSD src.
 - `scripts/publish.sh` - publishes ready archives as a GitHub release.
+- `scripts/snapshot-links.sh` - makes a release that links to an official snapshot.
 
 ## Custom configs
 
@@ -123,6 +124,13 @@ a draft: [stable/15](https://github.com/click0/freebsd-builds-15-stable/actions/
 [stable/14](https://github.com/click0/freebsd-builds-14-stable/actions/workflows/release.yaml) > Run workflow.
 Those repositories hold only a small workflow that calls the one here, so no extra
 token is needed. Started in this repository, it makes the release here.
+
+### Linking to an official snapshot
+
+`scripts/snapshot-links.sh stable/15` makes a release that only links to the archives of the
+latest [official snapshot](https://download.freebsd.org/snapshots/amd64/) (amd64). In the
+repositories of `stable/15` and `stable/14`: Actions > snapshot > Run workflow. FreeBSD
+replaces a snapshot with each new one under the same address, so the notes keep the SHA-256 sums.
 
 ## License
 

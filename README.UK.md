@@ -43,6 +43,7 @@ releng/15.2/
 - `aliases.yml` - короткі назви для сторонніх конфігів та архівів (чернетка формату).
 - `scripts/update-stock.sh` - оновлює стокові файли з FreeBSD src.
 - `scripts/publish.sh` - публікує готові архіви як реліз на GitHub.
+- `scripts/snapshot-links.sh` - робить реліз із посиланнями на офіційний снапшот.
 
 ## Власні конфіги
 
@@ -123,6 +124,13 @@ SHA-256 для кожного файлу. Якщо завантаження об
 [stable/14](https://github.com/click0/freebsd-builds-14-stable/actions/workflows/release.yaml) > Run workflow.
 У тих репозиторіях є лише невеликий workflow, який викликає цей, тому окремий токен
 не потрібен. Якщо запустити його в цьому репозиторії, реліз створиться тут.
+
+### Посилання на офіційний снапшот
+
+`scripts/snapshot-links.sh stable/15` створює реліз, у якому є лише посилання на архіви
+останнього [офіційного снапшота](https://download.freebsd.org/snapshots/amd64/) (amd64).
+У репозиторіях `stable/15` і `stable/14`: Actions > snapshot > Run workflow. FreeBSD замінює
+снапшот новим за тією самою адресою, тому в описі релізу збережено суми SHA-256.
 
 ## Ліцензія
 
