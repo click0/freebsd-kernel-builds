@@ -115,10 +115,14 @@ All options: `scripts/publish.sh -h`.
 ### Copying a FreeBSD CI build
 
 The [release workflow](.github/workflows/release.yaml) copies ready archives from
-[FreeBSD CI](https://artifact.ci.freebsd.org/snapshot/) without building anything:
-Actions > release > Run workflow. CI has only `current`, `stable/15` and `stable/14`,
-built with `GENERIC`. By default the release goes to this repository as a draft; to use
-another one, add a token with write access to it as the `RELEASE_TOKEN` secret.
+[FreeBSD CI](https://artifact.ci.freebsd.org/snapshot/) without building anything.
+CI has only `current`, `stable/15` and `stable/14`, built with `GENERIC`.
+
+Start it in the repository of the branch, and the release appears there, by default as
+a draft: [stable/15](https://github.com/click0/freebsd-builds-15-stable/actions/workflows/release.yaml),
+[stable/14](https://github.com/click0/freebsd-builds-14-stable/actions/workflows/release.yaml) > Run workflow.
+Those repositories hold only a small workflow that calls the one here, so no extra
+token is needed. Started in this repository, it makes the release here.
 
 ## License
 
