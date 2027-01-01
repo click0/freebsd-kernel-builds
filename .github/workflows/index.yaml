@@ -1,0 +1,26 @@
+# Keeps the "index" release of this repository up to date: one page with links to the
+# releases of the per-branch repositories. Those cannot write here with their own token,
+# so this workflow reads them on a schedule. To update at once: Run workflow.
+name: index
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: index
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: scripts/update-index.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

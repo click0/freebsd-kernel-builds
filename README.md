@@ -5,7 +5,16 @@
 Stock FreeBSD kernel configs for several branches, side by side with custom ones,
 so that you can compare them and look up options without a FreeBSD src checkout.
 
-This is a skeleton: there are no builds or ready archives here yet.
+## Ready archives
+
+They are in the releases of a separate repository for each branch:
+
+| Branch | Latest archives | All releases |
+|---|---|---|
+| `stable/15` | [latest](https://github.com/click0/freebsd-builds-15-stable/releases/latest) | [all](https://github.com/click0/freebsd-builds-15-stable/releases) |
+| `stable/14` | [latest](https://github.com/click0/freebsd-builds-14-stable/releases/latest) | [all](https://github.com/click0/freebsd-builds-14-stable/releases) |
+
+Everything on one page: [all releases by branch](https://github.com/click0/freebsd-kernel-builds/releases/tag/index).
 
 ## Layout
 
@@ -44,6 +53,8 @@ In the root:
 - `scripts/update-stock.sh` - refreshes the stock files from FreeBSD src.
 - `scripts/publish.sh` - publishes ready archives as a GitHub release.
 - `scripts/snapshot-links.sh` - makes a release that links to an official snapshot.
+- `scripts/update-index.sh` - updates the page with links to all releases; the
+  [index workflow](.github/workflows/index.yaml) runs it every 6 hours.
 
 ## Custom configs
 
@@ -89,7 +100,8 @@ custom configs alone. By default it reads the [FreeBSD mirror on GitHub](https:/
 ## Publishing archives
 
 Archives are built elsewhere and published as GitHub releases, in a separate
-repository for each branch, so this one has no releases:
+repository for each branch, so this one has
+only a [page with links](https://github.com/click0/freebsd-kernel-builds/releases/tag/index) to them:
 
 | Branch | Repository |
 |---|---|
