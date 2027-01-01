@@ -17,7 +17,8 @@
 #
 # The files go to a draft release, which becomes public only after GitHub reports
 # the same SHA-256 for every file. If the upload breaks, run the command again:
-# it continues the same draft.
+# it continues the same draft. For a release that is already public it only rewrites
+# the title and the description, if the archives are the same.
 #
 # Needs git and gh (logged in, or GH_TOKEN with "Contents: read and write").
 # SRC_URL picks another FreeBSD src repository, as in update-stock.sh.
@@ -116,6 +117,14 @@ trap 'rm -rf "$tmp"' EXIT
 trap 'exit 1' HUP INT TERM
 : > "$tmp/files"
 
+# --- the date of the src commit (UTC)
+
+git init -q --bare "$tmp/git"
+git -C "$tmp/git" fetch -q --depth 1 --filter=blob:none "$SRC_URL" "$commit" ||
+	die "cannot get src commit $commit from $SRC_URL"
+src_date=$(TZ=UTC git -C "$tmp/git" show -s --date=format-local:%Y-%m-%d --format=%cd "$commit")
+[ -n "$src_date" ] || die "cannot read the date of src commit $commit"
+
 # --- the config, exactly as it was at the build commit
 
 config_commit=''
@@ -123,9 +132,6 @@ if grep -Fqx -- "  - $arch/$config" "$source"; then
 	if grep -Fqx "src_commit: $commit" "$source"; then
 		cp "$root/$path" "$tmp/$config"
 	else	# the stock file here is from another src commit
-		git init -q --bare "$tmp/git"
-		git -C "$tmp/git" fetch -q --depth 1 --filter=blob:none "$SRC_URL" "$commit" ||
-			die "cannot get src commit $commit from $SRC_URL"
 		git -C "$tmp/git" remote add origin "$SRC_URL"
 		git -C "$tmp/git" config remote.origin.promisor true
 		git -C "$tmp/git" show "$commit:sys/$arch/conf/$config" > "$tmp/$config" ||
@@ -173,6 +179,7 @@ add_file "$tmp/$config"
 	echo "config: $config"
 	echo "revision: $rev"
 	echo "src_commit: $commit"
+	echo "src_date: $src_date"
 	[ -z "$config_commit" ] || echo "config_commit: $config_commit"
 	echo 'sha256:'
 	LC_ALL=C sort -k 3 "$tmp/files" | sed 's/^\([^ ]*\) [^ ]* \(.*\)$/  \2: \1/'
@@ -182,15 +189,17 @@ LC_ALL=C sort -o "$tmp/files" "$tmp/files"
 
 url=https://github.com/$repo/releases
 cat > "$tmp/notes" <<NOTES
-FreeBSD \`$branch\`, $arch, kernel config \`$config\`.
+FreeBSD \`$branch\` as of **$src_date**, $arch, kernel config \`$config\`.
 
-- src: https://github.com/freebsd/freebsd-src/commit/$commit
+- src commit of $src_date: https://github.com/freebsd/freebsd-src/commit/$commit
 - folder for installers: $url/download/$tag
 
 SHA-256 of every file is in \`BUILD-INFO\`.
 NOTES
 
-echo "Release $tag in $repo:"
+title="$branch $src_date $tag"
+
+echo "Release $tag in $repo, titled \"$title\":"
 LC_ALL=C sort -k 3 "$tmp/files" | awk '{ printf "  %12d  %s\n", $2, $3 }'
 if [ -n "$dry" ]; then
 	echo '--- BUILD-INFO'
@@ -210,12 +219,21 @@ id='' draft=''
 read -r id draft < "$tmp/found" || :
 if [ -z "$id" ]; then
 	id=$(gh api "repos/$repo/releases" -f tag_name="$tag" -F draft=true \
-		-f name="$branch $tag" -F body=@"$tmp/notes" --jq .id) ||
+		-f name="$title" -F body=@"$tmp/notes" --jq .id) ||
 		die "cannot create a release in $repo"
 elif [ "$draft" = true ]; then
 	echo "Continuing the draft"
 else
-	die "$tag is already published; for a new build use -r $((rev + 1))"
+	[ -z "$keep" ] || die "$tag is already published"
+	remote_files
+	# BUILD-INFO may be from an older version of this script
+	for list in files remote; do grep -v ' BUILD-INFO$' "$tmp/$list" > "$tmp/$list.old"; done
+	cmp -s "$tmp/files.old" "$tmp/remote.old" ||
+		die "$tag is already published with other files; for a new build use -r $((rev + 1))"
+	gh api -X PATCH "repos/$repo/releases/$id" -f name="$title" -F body=@"$tmp/notes" --silent ||
+		die "cannot update $tag"
+	echo "$tag is already published, updated its title and description: $url/tag/$tag"
+	exit 0
 fi
 
 remote_files
