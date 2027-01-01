@@ -1,0 +1,37 @@
+# Makes a release with links to the latest official FreeBSD snapshot, with
+# scripts/snapshot-links.sh. Called by the release repository of a stable branch.
+name: snapshot
+
+on:
+  workflow_call:
+    inputs:
+      branch: {type: string, required: true}
+      mode: {type: string, default: draft}
+
+permissions:
+  contents: write
+
+concurrency: snapshot
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: click0/freebsd-kernel-builds
+          ref: main
+          persist-credentials: false
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          case $MODE in check) flag=-n ;; draft) flag=-d ;; publish) flag= ;; *) exit 1 ;; esac
+          scripts/snapshot-links.sh $flag -R "$GITHUB_REPOSITORY" "$BRANCH" | tee -a "$GITHUB_STEP_SUMMARY"
