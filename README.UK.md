@@ -5,7 +5,16 @@
 Стокові конфіги ядра FreeBSD для кількох гілок поруч із власними,
 щоб порівнювати їх і шукати опції без завантаження FreeBSD src.
 
-Це скелет: збірок і готових архівів тут поки немає.
+## Готові архіви
+
+Вони лежать у релізах окремого репозиторію для кожної гілки:
+
+| Гілка | Найновіші архіви | Усі релізи |
+|---|---|---|
+| `stable/15` | [найновіші](https://github.com/click0/freebsd-builds-15-stable/releases/latest) | [усі](https://github.com/click0/freebsd-builds-15-stable/releases) |
+| `stable/14` | [найновіші](https://github.com/click0/freebsd-builds-14-stable/releases/latest) | [усі](https://github.com/click0/freebsd-builds-14-stable/releases) |
+
+Усе на одній сторінці: [усі релізи за гілками](https://github.com/click0/freebsd-kernel-builds/releases/tag/index).
 
 ## Структура
 
@@ -44,6 +53,8 @@ releng/15.2/
 - `scripts/update-stock.sh` - оновлює стокові файли з FreeBSD src.
 - `scripts/publish.sh` - публікує готові архіви як реліз на GitHub.
 - `scripts/snapshot-links.sh` - робить реліз із посиланнями на офіційний снапшот.
+- `scripts/update-index.sh` - оновлює сторінку з посиланнями на всі релізи;
+  [workflow index](.github/workflows/index.yaml) запускає його кожні 6 годин.
 
 ## Власні конфіги
 
@@ -89,7 +100,8 @@ scripts/update-stock.sh releng/15.2@<commit>   # точний коміт src (п
 ## Публікація архівів
 
 Архіви збираються деінде й публікуються як релізи GitHub в окремому репозиторії
-для кожної гілки, тому тут релізів немає:
+для кожної гілки, тому тут є лише
+[сторінка з посиланнями](https://github.com/click0/freebsd-kernel-builds/releases/tag/index) на них:
 
 | Гілка | Репозиторій |
 |---|---|
