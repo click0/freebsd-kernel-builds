@@ -115,10 +115,14 @@ SHA-256 для кожного файлу. Якщо завантаження об
 ### Копія збірки з CI FreeBSD
 
 [Workflow release](.github/workflows/release.yaml) копіює готові архіви з
-[CI FreeBSD](https://artifact.ci.freebsd.org/snapshot/) і нічого не збирає:
-Actions > release > Run workflow. На CI є лише `current`, `stable/15` і `stable/14`,
-зібрані з `GENERIC`. Типово реліз створюється в цьому репозиторії як чернетка; для іншого
-додайте секрет `RELEASE_TOKEN` - токен з правом запису туди.
+[CI FreeBSD](https://artifact.ci.freebsd.org/snapshot/) і нічого не збирає.
+На CI є лише `current`, `stable/15` і `stable/14`, зібрані з `GENERIC`.
+
+Запускайте його в репозиторії потрібної гілки, і реліз з'явиться там, типово як чернетка:
+[stable/15](https://github.com/click0/freebsd-builds-15-stable/actions/workflows/release.yaml),
+[stable/14](https://github.com/click0/freebsd-builds-14-stable/actions/workflows/release.yaml) > Run workflow.
+У тих репозиторіях є лише невеликий workflow, який викликає цей, тому окремий токен
+не потрібен. Якщо запустити його в цьому репозиторії, реліз створиться тут.
 
 ## Ліцензія
 

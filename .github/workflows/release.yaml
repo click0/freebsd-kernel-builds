@@ -1,6 +1,9 @@
 # Copies ready archives from FreeBSD CI (https://artifact.ci.freebsd.org) into a
 # GitHub release with scripts/publish.sh. Nothing is built here.
-# Start it by hand: Actions > release > Run workflow.
+# The release repository of a branch (freebsd-builds-15-stable, ...) calls this file
+# from its own small workflow: the release then goes to that repository, and the
+# automatic token of the run is enough. Start it there: Actions > release > Run workflow.
+# Started in this repository, it makes the release here.
 name: release
 run-name: ${{ inputs.mode }} ${{ inputs.branch }} ${{ inputs.arch }} ${{ inputs.commit }}
 
@@ -27,9 +30,13 @@ on:
         description: Raise it to publish the same commit again
         default: '1'
         required: true
-      repo:
-        description: Release repository, empty = this one (another one needs the RELEASE_TOKEN secret)
-        required: false
+  workflow_call:
+    inputs:
+      branch: {type: string, required: true}
+      arch: {type: string, required: true}
+      commit: {type: string, default: latest}
+      mode: {type: string, default: draft}
+      revision: {type: string, default: '1'}
 
 permissions:
   contents: write
@@ -50,11 +57,14 @@ jobs:
       COMMIT: ${{ inputs.commit }}
       MODE: ${{ inputs.mode }}
       REVISION: ${{ inputs.revision }}
-      REPO: ${{ inputs.repo || github.repository }}
+      REPO: ${{ github.repository }}  # the calling repository, if called
       DIR: ${{ github.workspace }}/../archives
     steps:
       - uses: actions/checkout@v7
         with:
+          # a called workflow would check out the calling repository by default
+          repository: click0/freebsd-kernel-builds
+          ref: ${{ github.repository == 'click0/freebsd-kernel-builds' && github.sha || 'main' }}
           persist-credentials: false
 
       - name: Download the archives from FreeBSD CI
@@ -81,7 +91,7 @@ jobs:
 
       - name: Publish
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           case $MODE in check) flag=-n ;; draft) flag=-d ;; publish) flag= ;; *) exit 1 ;; esac
           # FreeBSD CI builds the archives with the stock GENERIC config
