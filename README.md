@@ -11,8 +11,13 @@ They are in the releases of a separate repository for each branch:
 
 | Branch | Latest archives | All releases |
 |---|---|---|
+| `current` | [latest](https://github.com/click0/freebsd-builds-current/releases/latest) | [all](https://github.com/click0/freebsd-builds-current/releases) |
 | `stable/15` | [latest](https://github.com/click0/freebsd-builds-15-stable/releases/latest) | [all](https://github.com/click0/freebsd-builds-15-stable/releases) |
 | `stable/14` | [latest](https://github.com/click0/freebsd-builds-14-stable/releases/latest) | [all](https://github.com/click0/freebsd-builds-14-stable/releases) |
+| `releng/15.2` | [latest](https://github.com/click0/freebsd-builds-15.2/releases/latest) | [all](https://github.com/click0/freebsd-builds-15.2/releases) |
+| `releng/15.1` | [latest](https://github.com/click0/freebsd-builds-15.1/releases/latest) | [all](https://github.com/click0/freebsd-builds-15.1/releases) |
+| `releng/14.5` | [latest](https://github.com/click0/freebsd-builds-14.5/releases/latest) | [all](https://github.com/click0/freebsd-builds-14.5/releases) |
+| `releng/14.4` | [latest](https://github.com/click0/freebsd-builds-14.4/releases/latest) | [all](https://github.com/click0/freebsd-builds-14.4/releases) |
 
 Everything on one page: [all releases by branch](https://github.com/click0/freebsd-kernel-builds/releases/tag/index).
 
@@ -126,15 +131,16 @@ For a published release the same command only rewrites them. The script needs `g
 access to the release repository, which must have at least one commit (a README is enough).
 All options: `scripts/publish.sh -h`.
 
-### Copying a FreeBSD CI build
+### Copying a FreeBSD CI build or an official release
 
 The [release workflow](.github/workflows/release.yaml) copies ready archives from
 [FreeBSD CI](https://artifact.ci.freebsd.org/snapshot/) without building anything.
-CI has only `current`, `stable/15` and `stable/14`, built with `GENERIC`.
+CI has only `current`, `stable/15` and `stable/14`, built with `GENERIC`. For `releng/*`
+the workflow copies the [official release](https://download.freebsd.org/releases/), which
+does not have the patches that came after it (`-p1`, ...). `stable/13` has neither source.
 
 Start it in the repository of the branch, and the release appears there, by default as
-a draft: [stable/15](https://github.com/click0/freebsd-builds-15-stable/actions/workflows/release.yaml),
-[stable/14](https://github.com/click0/freebsd-builds-14-stable/actions/workflows/release.yaml) > Run workflow.
+a draft: Actions > release > Run workflow.
 Those repositories hold only a small workflow that calls the one here, so no extra
 token is needed. Started in this repository, it makes the release here.
 
