@@ -1,7 +1,7 @@
 #!/bin/sh
 # Publish ready FreeBSD archives (base.txz, kernel.txz, ...) as a GitHub release.
 #
-#   scripts/publish.sh [-dn] [-c commit] [-r N] [-R owner/repo] branch arch config dir
+#   scripts/publish.sh [-dn] [-c commit] [-r N] [-R owner/repo] [-s url] branch arch config dir
 #   scripts/publish.sh releng/15.2 amd64 click0-ROUTER /path/to/archives
 #
 #   branch, arch, config   a config from this repository: <branch>/<arch>/<config>
@@ -14,6 +14,7 @@
 #   -r   revision, for a repeated build of the same config and commit (default: 1)
 #   -R   repository for the release (default: click0/freebsd-builds-name>, see
 #        release_repo below); it needs at least one commit
+#   -s   where the archives were copied from, for the description
 #
 # The files go to a draft release, which becomes public only after GitHub reports
 # the same SHA-256 for every file. If the upload breaks, run the command again:
@@ -68,14 +69,15 @@ remote_files() {
 	LC_ALL=C sort "$tmp/remote.raw" > "$tmp/remote"
 }
 
-dry='' keep='' commit='' rev=1 repo=''
-while getopts dnc:r:R:h opt; do
+dry='' keep='' commit='' rev=1 repo='' from=''
+while getopts dnc:r:R:s:h opt; do
 	case $opt in
 	d) keep=1 ;;
 	n) dry=1 ;;
 	c) commit=$OPTARG ;;
 	r) rev=$OPTARG ;;
 	R) repo=$OPTARG ;;
+	s) from=$OPTARG ;;
 	h) usage; exit 0 ;;
 	*) usage >&2; exit 2 ;;
 	esac
@@ -192,7 +194,8 @@ cat > "$tmp/notes" <<NOTES
 FreeBSD \`$branch\` as of **$src_date**, $arch, kernel config \`$config\`.
 
 - src commit of $src_date: https://github.com/freebsd/freebsd-src/commit/$commit
-- folder for installers: $url/download/$tag
+- folder for installers: $url/download/$tag${from:+
+- copied from: $from}
 
 SHA-256 of every file is in \`BUILD-INFO\`.
 NOTES

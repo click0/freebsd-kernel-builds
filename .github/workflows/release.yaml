@@ -1,5 +1,7 @@
-# Copies ready archives from FreeBSD CI (https://artifact.ci.freebsd.org) into a
-# GitHub release with scripts/publish.sh. Nothing is built here.
+# Copies ready archives into a GitHub release with scripts/publish.sh. Nothing is built
+# here. The archives of current, stable/15 and stable/14 come from FreeBSD CI
+# (https://artifact.ci.freebsd.org), those of releng/* are the official releases
+# (https://download.freebsd.org/releases/), which do not have the later patches.
 # The release repository of a branch (freebsd-builds-15-stable, ...) calls this file
 # from its own small workflow: the release then goes to that repository, and the
 # automatic token of the run is enough. Start it there: Actions > release > Run workflow.
@@ -11,15 +13,15 @@ on:
   workflow_dispatch:
     inputs:
       branch:
-        description: FreeBSD branch (CI has only these)
+        description: FreeBSD branch
         type: choice
-        options: [stable/15, stable/14, current]
+        options: [stable/15, stable/14, current, releng/15.2, releng/15.1, releng/14.5, releng/14.4]
       arch:
-        description: Architecture (i386 only for stable/14)
+        description: Architecture (i386 only for 14)
         type: choice
         options: [amd64, arm64, arm, i386]
       commit:
-        description: Full FreeBSD src commit, or latest
+        description: Full FreeBSD src commit, or latest (the only choice for releng)
         default: latest
         required: true
       mode:
@@ -67,7 +69,33 @@ jobs:
           ref: ${{ github.repository == 'click0/freebsd-kernel-builds' && github.sha || 'main' }}
           persist-credentials: false
 
+      - name: Download the archives of the official release
+        if: startsWith(inputs.branch, 'releng/')
+        run: |
+          version=${BRANCH#releng/}
+          case $ARCH in arm64) target=arm64/aarch64 ;; arm) target=arm/armv7 ;; *) target=$ARCH ;; esac
+          url=https://download.freebsd.org/releases/$target/$version-RELEASE
+          get() { curl -fsSL --retry 5 "$@"; }
+
+          [ "$COMMIT" = latest ] || { echo "::error::a commit cannot be chosen for $BRANCH"; exit 1; }
+          short=$(get "$url/REVISION") || { echo "::error::no release at $url"; exit 1; }
+          # REVISION is a short hash, the full one is in the release tag of src
+          commit=$(git ls-remote https://github.com/freebsd/freebsd-src "refs/tags/release/$version.0^{}" | cut -f 1)
+          case $commit in "$short"?*) ;; *) echo "::error::REVISION is $short, the tag is $commit"; exit 1 ;; esac
+          echo "Source: $url/" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "SOURCE=$url/" >> "$GITHUB_ENV"
+
+          mkdir -p "$DIR"
+          cd "$DIR"
+          echo "$commit" > revision.txt
+          get -o MANIFEST "$url/MANIFEST"
+          for f in $(cut -f 1 MANIFEST); do
+            echo "$f"
+            get -o "$f" "$url/$f"
+          done
+
       - name: Download the archives from FreeBSD CI
+        if: ${{ !startsWith(inputs.branch, 'releng/') }}
         run: |
           case $BRANCH in current) ci=main ;; *) ci=$(echo "$BRANCH" | tr / -) ;; esac
           case $ARCH in arm64) target=arm64/aarch64 ;; arm) target=arm/armv7 ;; *) target=$ARCH/$ARCH ;; esac
@@ -80,6 +108,7 @@ jobs:
             echo "::error::FreeBSD CI has no build $COMMIT of $BRANCH for $ARCH"; exit 1; }
           url=$base/$commit/$target
           echo "Source: $url/" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "SOURCE=$url/" >> "$GITHUB_ENV"
 
           mkdir -p "$DIR"
           cd "$DIR"
@@ -94,7 +123,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           case $MODE in check) flag=-n ;; draft) flag=-d ;; publish) flag= ;; *) exit 1 ;; esac
-          # FreeBSD CI builds the archives with the stock GENERIC config
-          scripts/publish.sh $flag -r "$REVISION" -R "$REPO" "$BRANCH" "$ARCH" GENERIC "$DIR" |
+          # both FreeBSD CI and the official releases use the stock GENERIC config
+          scripts/publish.sh $flag -s "$SOURCE" -r "$REVISION" -R "$REPO" "$BRANCH" "$ARCH" GENERIC "$DIR" |
             tee ../publish.log
           { echo '```'; cat ../publish.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

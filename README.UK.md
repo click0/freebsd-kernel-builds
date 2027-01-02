@@ -11,8 +11,13 @@
 
 | Гілка | Найновіші архіви | Усі релізи |
 |---|---|---|
+| `current` | [найновіші](https://github.com/click0/freebsd-builds-current/releases/latest) | [усі](https://github.com/click0/freebsd-builds-current/releases) |
 | `stable/15` | [найновіші](https://github.com/click0/freebsd-builds-15-stable/releases/latest) | [усі](https://github.com/click0/freebsd-builds-15-stable/releases) |
 | `stable/14` | [найновіші](https://github.com/click0/freebsd-builds-14-stable/releases/latest) | [усі](https://github.com/click0/freebsd-builds-14-stable/releases) |
+| `releng/15.2` | [найновіші](https://github.com/click0/freebsd-builds-15.2/releases/latest) | [усі](https://github.com/click0/freebsd-builds-15.2/releases) |
+| `releng/15.1` | [найновіші](https://github.com/click0/freebsd-builds-15.1/releases/latest) | [усі](https://github.com/click0/freebsd-builds-15.1/releases) |
+| `releng/14.5` | [найновіші](https://github.com/click0/freebsd-builds-14.5/releases/latest) | [усі](https://github.com/click0/freebsd-builds-14.5/releases) |
+| `releng/14.4` | [найновіші](https://github.com/click0/freebsd-builds-14.4/releases/latest) | [усі](https://github.com/click0/freebsd-builds-14.4/releases) |
 
 Усе на одній сторінці: [усі релізи за гілками](https://github.com/click0/freebsd-kernel-builds/releases/tag/index).
 
@@ -126,15 +131,16 @@ SHA-256 для кожного файлу. Якщо завантаження об
 в репозиторій релізів, де має бути хоча б один коміт (досить README).
 Усі параметри: `scripts/publish.sh -h`.
 
-### Копія збірки з CI FreeBSD
+### Копія збірки з CI FreeBSD або офіційного релізу
 
 [Workflow release](.github/workflows/release.yaml) копіює готові архіви з
 [CI FreeBSD](https://artifact.ci.freebsd.org/snapshot/) і нічого не збирає.
-На CI є лише `current`, `stable/15` і `stable/14`, зібрані з `GENERIC`.
+На CI є лише `current`, `stable/15` і `stable/14`, зібрані з `GENERIC`. Для `releng/*`
+workflow копіює [офіційний реліз](https://download.freebsd.org/releases/), у якому немає
+пізніших виправлень (`-p1`, ...). Для `stable/13` немає жодного з цих джерел.
 
 Запускайте його в репозиторії потрібної гілки, і реліз з'явиться там, типово як чернетка:
-[stable/15](https://github.com/click0/freebsd-builds-15-stable/actions/workflows/release.yaml),
-[stable/14](https://github.com/click0/freebsd-builds-14-stable/actions/workflows/release.yaml) > Run workflow.
+Actions > release > Run workflow.
 У тих репозиторіях є лише невеликий workflow, який викликає цей, тому окремий токен
 не потрібен. Якщо запустити його в цьому репозиторії, реліз створиться тут.
 
